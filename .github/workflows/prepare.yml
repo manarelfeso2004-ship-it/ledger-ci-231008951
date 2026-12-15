@@ -15,11 +15,10 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -c feature/test-ci-gate
+          git fetch origin refs/heads/feature/test-ci-gate:refs/remotes/origin/feature/test-ci-gate
+          git switch -c feature/test-ci-gate origin/feature/test-ci-gate
+          git restore --source=origin/main -- scripts/generate_ledger.sh
           test -x scripts/generate_ledger.sh
-          sed -i '2iCARD_NUMBER=4111-2222-3333-4444' scripts/generate_ledger.sh
-          echo 'TX9999,travel,INVALID_STATUS,NOT_A_NUM' >> batches/batch2.csv
-          if ./scripts/check_ledger.sh; then exit 1; fi
-          git add scripts/generate_ledger.sh batches/batch2.csv
-          git commit -m 'Test CI gate with intentional secret leak and bad CSV row'
+          git add scripts/generate_ledger.sh
+          git commit -m 'Remove the simulated credential and restore the verified generator'
           git push origin HEAD:refs/heads/feature/test-ci-gate
